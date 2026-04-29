@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AgriAgent — Smart Agriculture Advisory Agent</title>
+<style>
+  :root {
+    --dark-green: #1b4332;
+    --forest-green: #2d6a4f;
+    --mid-green: #40916c;
+    --leaf-green: #52b788;
+    --mint: #b7e4c7;
+    --light-mint: #d8f3dc;
+    --cream: #f7fbf6;
+    --text-dark: #1a2e22;
+    --text-muted: #5a6b60;
+    --shadow: 0 8px 24px rgba(27, 67, 50, 0.08);
+    --shadow-hover: 0 12px 32px rgba(27, 67, 50, 0.16);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--cream);
+    color: var(--text-dark);
+    line-height: 1.6;
+  }
+
+  /* ---------- Navigation ---------- */
+  nav {
+    background: var(--dark-green);
+    color: white;
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--shadow);
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+  .logo-icon {
+    width: 36px;
+    height: 36px;
+    background: var(--leaf-green);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+  }
+  .nav-links {
+    display: flex;
+    gap: 28px;
+    font-size: 0.95rem;
+  }
+  .nav-links a {
+    color: var(--mint);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: white; }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    background: linear-gradient(135deg, var(--forest-green) 0%, var(--mid-green) 100%);
+    color: white;
+    padding: 80px 32px 100px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: "";
+    position: absolute;
+    top: -50%;
+    right: -10%;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(183, 228, 199, 0.2), transparent);
+    border-radius: 50%;
+  }
+  .hero h1 {
+    font-size: 2.8rem;
+    margin-bottom: 16px;
+    position: relative;
+    font-weight: 700;
+  }
+  .hero p {
+    font-size: 1.15rem;
+    max-width: 720px;
+    margin: 0 auto;
+    color: var(--light-mint);
+    position: relative;
+  }
+  .hero .badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    margin-bottom: 20px;
+    backdrop-filter: blur(10px);
+  }
+
+  /* ---------- Sections ---------- */
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+  section { padding: 70px 0; }
+  section h2 {
+    font-size: 2rem;
+    color: var(--dark-green);
+    margin-bottom: 12px;
+    text-align: center;
+  }
+  section .subtitle {
+    text-align: center;
+    color: var(--text-muted);
+    margin-bottom: 40px;
+    font-size: 1.05rem;
+  }
+
+  /* ---------- Agents grid ---------- */
+  .agents-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+  }
+  .agent-card {
+    background: white;
+    border-radius: 16px;
+    padding: 28px 22px;
+    text-align: center;
+    box-shadow: var(--shadow);
+    transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+    border: 2px solid transparent;
+    position: relative;
+  }
+  .agent-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-hover);
+  }
+  .agent-card.active {
+    border-color: var(--leaf-green);
+    background: linear-gradient(145deg, white, var(--light-mint));
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(82, 183, 136, 0.3);
+  }
+  .agent-card.done {
+    border-color: var(--mid-green);
+    background: var(--light-mint);
+  }
+  .agent-icon {
+    width: 64px;
+    height: 64px;
+    background: var(--light-mint);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    margin: 0 auto 16px;
+    transition: background 0.3s;
+  }
+  .agent-card.active .agent-icon {
+    background: var(--leaf-green);
+    animation: pulse 1.2s infinite;
+  }
+  .agent-card.done .agent-icon {
+    background: var(--mid-green);
+    color: white;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(82, 183, 136, 0.6); }
+    50% { transform: scale(1.08); box-shadow: 0 0 0 12px rgba(82, 183, 136, 0); }
+  }
+  .agent-name {
+    font-weight: 700;
+    color: var(--dark-green);
+    margin-bottom: 6px;
+    font-size: 1.05rem;
+  }
+  .agent-role {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+  }
+  .status-dot {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #ddd;
+  }
+  .agent-card.active .status-dot { background: #f59e0b; animation: blink 0.8s infinite; }
+  .agent-card.done .status-dot { background: var(--leaf-green); }
+  @keyframes blink { 50% { opacity: 0.3; } }
+
+  /* ---------- Upload area ---------- */
+  .upload-section {
+    background: white;
+    padding: 70px 0;
+  }
+  .upload-card {
+    background: var(--cream);
+    border-radius: 20px;
+    padding: 40px;
+    box-shadow: var(--shadow);
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  .upload-zone {
+    border: 2px dashed var(--leaf-green);
+    border-radius: 14px;
+    padding: 48px 20px;
+    text-align: center;
+    background: var(--light-mint);
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+    margin-bottom: 24px;
+  }
+  .upload-zone:hover {
+    background: var(--mint);
+    border-color: var(--mid-green);
+  }
+  .upload-zone.has-image { padding: 16px; }
+  .upload-zone img {
+    max-width: 100%;
+    max-height: 280px;
+    border-radius: 10px;
+  }
+  .upload-icon {
+    font-size: 3rem;
+    margin-bottom: 12px;
+  }
+  .upload-zone p { color: var(--text-muted); }
+  .upload-zone .filename {
+    margin-top: 10px;
+    color: var(--dark-green);
+    font-weight: 600;
+  }
+  #fileInput { display: none; }
+
+  .form-row {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .form-group {
+    flex: 1;
+    min-width: 200px;
+  }
+  .form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: var(--dark-green);
+    font-size: 0.95rem;
+  }
+  .form-group select {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid var(--mint);
+    border-radius: 10px;
+    background: white;
+    font-size: 1rem;
+    color: var(--text-dark);
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .form-group select:focus {
+    outline: none;
+    border-color: var(--leaf-green);
+  }
+
+  .btn {
+    background: var(--forest-green);
+    color: white;
+    border: none;
+    padding: 14px 32px;
+    border-radius: 10px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+    width: 100%;
+  }
+  .btn:hover:not(:disabled) {
+    background: var(--dark-green);
+    transform: translateY(-2px);
+  }
+  .btn:disabled {
+    background: #aaa;
+    cursor: not-allowed;
+  }
+  .btn-secondary {
+    background: white;
+    color: var(--forest-green);
+    border: 2px solid var(--forest-green);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    background: var(--forest-green);
+    color: white;
+  }
+
+  /* ---------- Progress ---------- */
+  .progress-section {
+    display: none;
+    text-align: center;
+    padding: 50px 0;
+  }
+  .progress-section h3 {
+    color: var(--dark-green);
+    margin-bottom: 8px;
+    font-size: 1.4rem;
+  }
+  .progress-section .subtitle { margin-bottom: 30px; }
+  .progress-bar {
+    height: 8px;
+    background: var(--mint);
+    border-radius: 4px;
+    overflow: hidden;
+    max-width: 600px;
+    margin: 30px auto 0;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--mid-green), var(--leaf-green));
+    width: 0%;
+    transition: width 0.6s ease;
+  }
+  .current-task {
+    margin-top: 18px;
+    color: var(--forest-green);
+    font-weight: 600;
+    font-size: 1rem;
+    min-height: 24px;
+  }
+
+  /* ---------- Results ---------- */
+  .results-section {
+    display: none;
+    background: white;
+    padding: 60px 0;
+  }
+  .result-card {
+    background: var(--cream);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+    border-left: 5px solid var(--leaf-green);
+  }
+  .result-card h3 {
+    color: var(--dark-green);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.2rem;
+  }
+  .result-card .icon {
+    width: 36px;
+    height: 36px;
+    background: var(--light-mint);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .disease-name {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--dark-green);
+    margin-bottom: 8px;
+  }
+  .confidence {
+    display: inline-block;
+    background: var(--leaf-green);
+    color: white;
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .weather-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 14px;
+    margin-top: 8px;
+  }
+  .weather-item {
+    background: white;
+    padding: 14px;
+    border-radius: 10px;
+    text-align: center;
+  }
+  .weather-item .label {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+  .weather-item .value {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--dark-green);
+  }
+  .explanation {
+    line-height: 1.75;
+    color: var(--text-dark);
+    font-size: 1.02rem;
+  }
+  .treatment-list {
+    list-style: none;
+    counter-reset: step;
+  }
+  .treatment-list li {
+    counter-increment: step;
+    padding: 14px 16px 14px 56px;
+    background: white;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    position: relative;
+    line-height: 1.55;
+  }
+  .treatment-list li::before {
+    content: counter(step);
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: var(--forest-green);
+    color: white;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+  .reset-btn-wrap {
+    text-align: center;
+    margin-top: 30px;
+  }
+  .reset-btn-wrap .btn {
+    width: auto;
+    padding: 14px 40px;
+  }
+
+  footer {
+    background: var(--dark-green);
+    color: var(--mint);
+    text-align: center;
+    padding: 26px;
+    font-size: 0.9rem;
+  }
+
+  @media (max-width: 600px) {
+    .hero h1 { font-size: 2rem; }
+    section { padding: 50px 0; }
+    .upload-card { padding: 24px; }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== Navigation ===== -->
+<nav>
+  <div class="logo">
+    <div class="logo-icon">🌱</div>
+    <span>AgriAgent</span>
+  </div>
+  <div class="nav-links">
+    <a href="#agents">Agents</a>
+    <a href="#diagnose">Diagnose</a>
+    <a href="#about">About</a>
+  </div>
+</nav>
+
+<!-- ===== Hero ===== -->
+<section class="hero">
+  <span class="badge">🤖 Multi-Agent AI System</span>
+  <h1>Smart Agriculture Advisory Agent</h1>
+  <p>Upload a photo of your crop and let our 4 specialized AI agents diagnose diseases, check weather, and deliver a clear treatment plan — all in seconds.</p>
+</section>
+
+<!-- ===== Agents Section ===== -->
+<section id="agents">
+  <div class="container">
+    <h2>Meet the 4 AI Agents</h2>
+    <p class="subtitle">Each agent has a specialized role. Together, they collaborate to help your farm thrive.</p>
+    <div class="agents-grid" id="agentsGrid">
+      <div class="agent-card" data-agent="vision">
+        <div class="status-dot"></div>
+        <div class="agent-icon">👁️</div>
+        <div class="agent-name">Vision Agent</div>
+        <div class="agent-role">Identifies the disease from your crop photo</div>
+      </div>
+      <div class="agent-card" data-agent="weather">
+        <div class="status-dot"></div>
+        <div class="agent-icon">🌤️</div>
+        <div class="agent-name">Weather Agent</div>
+        <div class="agent-role">Checks local weather conditions</div>
+      </div>
+      <div class="agent-card" data-agent="dialogue">
+        <div class="status-dot"></div>
+        <div class="agent-icon">💬</div>
+        <div class="agent-name">Dialogue Agent</div>
+        <div class="agent-role">Explains the disease in simple words</div>
+      </div>
+      <div class="agent-card" data-agent="treatment">
+        <div class="status-dot"></div>
+        <div class="agent-icon">💊</div>
+        <div class="agent-name">Treatment Agent</div>
+        <div class="agent-role">Provides a step-by-step treatment plan</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Upload Section ===== -->
+<section class="upload-section" id="diagnose">
+  <div class="container">
+    <h2>Diagnose Your Crop</h2>
+    <p class="subtitle">Upload a clear photo of the affected leaf or plant.</p>
+    <div class="upload-card" id="uploadCard">
+      <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+        <div class="upload-icon">📸</div>
+        <p><strong>Click to upload</strong> or drag and drop a crop photo</p>
+        <p style="font-size: 0.85rem; margin-top: 6px;">JPG, PNG, or WEBP</p>
+        <div class="filename" id="filename"></div>
+      </div>
+      <input type="file" id="fileInput" accept="image/*" />
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="cropType">Crop Type</label>
+          <select id="cropType">
+            <option value="tomato">🍅 Tomato</option>
+            <option value="potato">🥔 Potato</option>
+            <option value="rice">🌾 Rice</option>
+            <option value="wheat">🌾 Wheat</option>
+            <option value="corn">🌽 Corn</option>
+            <option value="apple">🍎 Apple</option>
+            <option value="grape">🍇 Grape</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="region">Your Region</label>
+          <select id="region">
+            <option value="north">North India</option>
+            <option value="south">South India</option>
+            <option value="east">East India</option>
+            <option value="west">West India</option>
+            <option value="central">Central India</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn" id="diagnoseBtn" onclick="startDiagnosis()">🔍 Diagnose</button>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-section" id="progressSection">
+      <h3>Agents at work…</h3>
+      <p class="subtitle">Our 4 AI agents are collaborating to analyze your crop.</p>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="current-task" id="currentTask">Starting analysis…</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Results ===== -->
+<section class="results-section" id="resultsSection">
+  <div class="container">
+    <h2>Diagnosis Results</h2>
+    <p class="subtitle">Here's what our agents found.</p>
+
+    <div class="result-card">
+      <h3><span class="icon">👁️</span> Disease Detected</h3>
+      <div class="disease-name" id="diseaseName">—</div>
+      <span class="confidence" id="confidence">—</span>
+    </div>
+
+    <div class="result-card">
+      <h3><span class="icon">🌤️</span> Local Weather</h3>
+      <div class="weather-grid" id="weatherGrid"></div>
+    </div>
+
+    <div class="result-card">
+      <h3><span class="icon">💬</span> Plain-Language Explanation</h3>
+      <p class="explanation" id="explanation">—</p>
+    </div>
+
+    <div class="result-card">
+      <h3><span class="icon">💊</span> Treatment Plan</h3>
+      <ol class="treatment-list" id="treatmentList"></ol>
+    </div>
+
+    <div class="reset-btn-wrap">
+      <button class="btn btn-secondary" onclick="resetApp()">🔄 Diagnose Another Crop</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Footer ===== -->
+<footer id="about">
+  <p>🌱 AgriAgent — School Project · Multi-Agent AI System for Smart Farming</p>
+</footer>
+
+<script>
+  /* ============================================================
+     Mock disease database
+  ============================================================ */
+  const mockDiseases = {
+    tomato: {
+      name: "Early Blight (Alternaria solani)",
+      confidence: 92,
+      explanation: "Your tomato plant has Early Blight, a common fungal disease. Look for dark brown spots with rings on the lower leaves. It spreads in warm and humid weather, especially after rain. If untreated, it can reduce your harvest by up to 30%. The good news: it is fully treatable if you act now.",
+      treatment: [
+        "Remove and burn all infected leaves to stop the fungus from spreading.",
+        "Spray a copper-based fungicide every 7–10 days for 3 weeks.",
+        "Water plants at the base, not on the leaves, to keep them dry.",
+        "Apply mulch around the plant to prevent soil splash on leaves.",
+        "Rotate crops next season — do not plant tomatoes in the same spot.",
+        "Monitor weekly and reapply fungicide if new spots appear."
+      ]
+    },
+    potato: {
+      name: "Late Blight (Phytophthora infestans)",
+      confidence: 89,
+      explanation: "Your potato crop shows signs of Late Blight — the same disease that caused the Irish potato famine. Look for water-soaked dark patches on leaves and a white fuzzy mold underneath. It spreads very fast in cool, wet weather. Quick action is essential to save your crop.",
+      treatment: [
+        "Immediately remove and destroy all infected plants — do not compost them.",
+        "Apply a Mancozeb or Chlorothalonil fungicide spray right away.",
+        "Improve air circulation by spacing plants further apart.",
+        "Avoid overhead watering; water early in the day instead.",
+        "Harvest healthy tubers early if outbreak is severe.",
+        "Use certified disease-free seed potatoes next season."
+      ]
+    },
+    rice: {
+      name: "Rice Blast (Magnaporthe oryzae)",
+      confidence: 87,
+      explanation: "Your rice plant is affected by Rice Blast, the most damaging rice disease worldwide. Look for diamond-shaped grayish lesions on the leaves with brown borders. It thrives when nights are cool and humid. With proper care, you can still save most of your yield.",
+      treatment: [
+        "Spray Tricyclazole fungicide at the first sign of leaf lesions.",
+        "Reduce nitrogen fertilizer — too much makes the plant more vulnerable.",
+        "Drain the field for 2–3 days to slow the fungus.",
+        "Remove weeds around the field that may host the fungus.",
+        "Apply a second spray 14 days later if symptoms persist.",
+        "Plant blast-resistant rice varieties next season."
+      ]
+    },
+    wheat: {
+      name: "Leaf Rust (Puccinia triticina)",
+      confidence: 85,
+      explanation: "Your wheat shows Leaf Rust — orange-brown powdery spots on the leaves. This rust disease can spread quickly across an entire field by wind. It reduces grain quality and yield, but it can be controlled with timely spraying.",
+      treatment: [
+        "Apply Propiconazole fungicide at the first appearance of rust pustules.",
+        "Make sure the spray reaches the underside of the leaves.",
+        "Remove volunteer wheat plants nearby that can host the fungus.",
+        "Repeat the spray after 15 days if rust spreads.",
+        "Harvest on time — delays make the damage worse.",
+        "Plant rust-resistant wheat varieties in the next season."
+      ]
+    },
+    corn: {
+      name: "Northern Corn Leaf Blight",
+      confidence: 90,
+      explanation: "Your corn has Northern Leaf Blight. You'll see long, cigar-shaped grayish-green lesions on the leaves. It loves warm, humid weather and can drop yield by 30–50% if untreated. Treatment works best when started early.",
+      treatment: [
+        "Apply Azoxystrobin fungicide as soon as lesions appear.",
+        "Remove old corn debris from the field — it harbors the fungus.",
+        "Practice crop rotation with soybean or wheat next year.",
+        "Increase plant spacing for better airflow.",
+        "Monitor neighboring fields and coordinate spraying if needed.",
+        "Choose hybrid corn varieties resistant to this blight."
+      ]
+    },
+    apple: {
+      name: "Apple Scab (Venturia inaequalis)",
+      confidence: 88,
+      explanation: "Your apple tree has Apple Scab — olive-green or black velvety spots on the leaves and fruit. It develops in cool, wet spring weather. While it makes fruit ugly, the apples are still safe to eat. Controlling it early protects next year's crop.",
+      treatment: [
+        "Rake and burn all fallen leaves around the tree.",
+        "Spray Captan fungicide starting at bud break, every 10 days.",
+        "Prune branches to improve airflow inside the canopy.",
+        "Avoid wetting the leaves when watering.",
+        "Apply a dormant lime-sulfur spray in late winter.",
+        "Plant scab-resistant apple varieties for new orchards."
+      ]
+    },
+    grape: {
+      name: "Powdery Mildew (Erysiphe necator)",
+      confidence: 91,
+      explanation: "Your grapevine is affected by Powdery Mildew — you'll see white powdery patches on leaves, stems, and grapes. Unlike most fungi, it doesn't need rain to spread; warm and dry weather is enough. It can ruin grape quality but is easy to manage.",
+      treatment: [
+        "Apply sulfur-based fungicide every 7–14 days during the growing season.",
+        "Prune leaves and shoots to improve sunlight and airflow.",
+        "Remove infected leaves and dispose of them away from the field.",
+        "Avoid overhead irrigation that wets the canopy.",
+        "Use neem oil as an organic alternative for early infections.",
+        "Plant mildew-resistant grape varieties for new vineyards."
+      ]
+    }
+  };
+
+  const mockWeather = {
+    north:   { temp: "28°C", humidity: "72%", rain: "Light",  wind: "12 km/h" },
+    south:   { temp: "32°C", humidity: "85%", rain: "Heavy",  wind: "18 km/h" },
+    east:    { temp: "30°C", humidity: "78%", rain: "Moderate", wind: "10 km/h" },
+    west:    { temp: "34°C", humidity: "60%", rain: "None",   wind: "15 km/h" },
+    central: { temp: "31°C", humidity: "68%", rain: "Light",  wind: "13 km/h" }
+  };
+
+  /* ============================================================
+     File upload preview
+  ============================================================ */
+  const fileInput = document.getElementById('fileInput');
+  const uploadZone = document.getElementById('uploadZone');
+  let uploadedFile = null;
+
+  fileInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    uploadedFile = file;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      uploadZone.classList.add('has-image');
+      uploadZone.innerHTML = `
+        <img src="${ev.target.result}" alt="Crop preview" />
+        <div class="filename">📎 ${file.name}</div>
+      `;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  /* ============================================================
+     Diagnosis flow — light up agents one by one
+  ============================================================ */
+  const agents = ['vision', 'weather', 'dialogue', 'treatment'];
+  const agentLabels = {
+    vision:    "👁️ Vision Agent is analyzing your photo…",
+    weather:   "🌤️ Weather Agent is checking local conditions…",
+    dialogue:  "💬 Dialogue Agent is preparing a simple explanation…",
+    treatment: "💊 Treatment Agent is creating your action plan…"
+  };
+
+  function startDiagnosis() {
+    if (!uploadedFile) {
+      alert("📸 Please upload a crop photo first!");
+      return;
+    }
+
+    document.getElementById('uploadCard').style.display = 'none';
+    document.getElementById('progressSection').style.display = 'block';
+    document.getElementById('resultsSection').style.display = 'none';
+
+    // Reset agent cards
+    document.querySelectorAll('.agent-card').forEach(c => {
+      c.classList.remove('active', 'done');
+    });
+
+    runAgents(0);
+  }
+
+  function runAgents(index) {
+    if (index >= agents.length) {
+      showResults();
+      return;
+    }
+
+    const agentName = agents[index];
+    const card = document.querySelector(`.agent-card[data-agent="${agentName}"]`);
+    const progress = ((index + 1) / agents.length) * 100;
+
+    // Mark previous as done
+    if (index > 0) {
+      const prev = document.querySelector(`.agent-card[data-agent="${agents[index - 1]}"]`);
+      prev.classList.remove('active');
+      prev.classList.add('done');
+    }
+
+    card.classList.add('active');
+    document.getElementById('currentTask').textContent = agentLabels[agentName];
+    document.getElementById('progressFill').style.width = progress + '%';
+
+    setTimeout(() => runAgents(index + 1), 1400);
+  }
+
+  function showResults() {
+    // Mark last agent as done
+    const last = document.querySelector(`.agent-card[data-agent="${agents[agents.length - 1]}"]`);
+    last.classList.remove('active');
+    last.classList.add('done');
+
+    const cropType = document.getElementById('cropType').value;
+    const region = document.getElementById('region').value;
+    const data = mockDiseases[cropType];
+    const weather = mockWeather[region];
+
+    // Disease info
+    document.getElementById('diseaseName').textContent = data.name;
+    document.getElementById('confidence').textContent = `Confidence: ${data.confidence}%`;
+
+    // Weather grid
+    const weatherGrid = document.getElementById('weatherGrid');
+    weatherGrid.innerHTML = `
+      <div class="weather-item"><div class="label">Temperature</div><div class="value">${weather.temp}</div></div>
+      <div class="weather-item"><div class="label">Humidity</div><div class="value">${weather.humidity}</div></div>
+      <div class="weather-item"><div class="label">Rainfall</div><div class="value">${weather.rain}</div></div>
+      <div class="weather-item"><div class="label">Wind</div><div class="value">${weather.wind}</div></div>
+    `;
+
+    // Explanation
+    document.getElementById('explanation').textContent = data.explanation;
+
+    // Treatment steps
+    const list = document.getElementById('treatmentList');
+    list.innerHTML = data.treatment.map(step => `<li>${step}</li>`).join('');
+
+    // Hide progress, show results
+    setTimeout(() => {
+      document.getElementById('progressSection').style.display = 'none';
+      document.getElementById('resultsSection').style.display = 'block';
+      document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+    }, 600);
+  }
+
+  function resetApp() {
+    uploadedFile = null;
+    fileInput.value = '';
+    uploadZone.classList.remove('has-image');
+    uploadZone.innerHTML = `
+      <div class="upload-icon">📸</div>
+      <p><strong>Click to upload</strong> or drag and drop a crop photo</p>
+      <p style="font-size: 0.85rem; margin-top: 6px;">JPG, PNG, or WEBP</p>
+      <div class="filename" id="filename"></div>
+    `;
+    document.querySelectorAll('.agent-card').forEach(c => {
+      c.classList.remove('active', 'done');
+    });
+    document.getElementById('progressFill').style.width = '0%';
+    document.getElementById('uploadCard').style.display = 'block';
+    document.getElementById('progressSection').style.display = 'none';
+    document.getElementById('resultsSection').style.display = 'none';
+    document.getElementById('diagnose').scrollIntoView({ behavior: 'smooth' });
+  }
+</script>
+
+</body>
+</html>
